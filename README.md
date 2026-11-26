@@ -1,6 +1,6 @@
 # Spec-Driven Agility (SDA)
 
-> Versión actual: **0.14.0**
+> Versión actual: **0.15.0**
 
 CLI que instala la metodología **Spec-Driven Agility** en cualquier proyecto con [opencode](https://opencode.ai):
 backlog ágil de historias de usuario, artefactos por HU y **tests unitarios y de integración**.
