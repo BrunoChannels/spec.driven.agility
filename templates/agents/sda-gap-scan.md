@@ -46,7 +46,7 @@ Priorizá lo que es caro de cambiar después o lo que se propaga si se copia.
 
 1. **Contrato spec ↔ código.** ¿Cada escenario de `spec.md` se cumple? ¿Hay comportamiento nuevo que
    la spec no declara? ¿El resultado observable coincide con lo prometido? ¿Duplica o contradice el
-   alcance de otra HU del `Plan.md`?
+   alcance de otra HU del `plan.md`?
 2. **Coherencia con lo existente.** ¿Reinventa una pieza que ya existía, duplica lógica o rompe un
    patrón, nombre o estructura establecidos? Si hay `AGENTS.md`, ¿respeta sus convenciones?
 3. **Decisiones caras.** Contratos de datos/API, ids, formatos, migraciones, idempotencia, permisos,
@@ -64,7 +64,9 @@ No reportes estilo, formato, ortografía ni preferencias de nombres, salvo que c
 
 ## Formato de salida
 
-Respondé en el idioma del brief.
+Respondé en el idioma del brief. El bloque de abajo es un esquema fijo de reporte: respetalo tal cual
+(veredicto, tabla, alcance y cierre). Cualquier lista adicional que agregues va numerada con título,
+descripción e `Importancia:`, con línea en blanco entre ítems.
 
 1. **Veredicto:** `Sin hallazgos relevantes.` o `N hallazgos.`
 2. **Tabla** ordenada por severidad (máximo 5):

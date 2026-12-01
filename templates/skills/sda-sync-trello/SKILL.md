@@ -20,6 +20,24 @@ node .opencode/skills/sda-sync-trello/scripts/trello.mjs <comando> [opciones]
 
 Sin `--apply`, todo comando de escritura es un dry-run.
 
+## Regla de listas
+
+Toda lista de contenido que escribas —en la respuesta o en un artefacto— va **numerada** y con
+**una línea en blanco entre ítems**. Cada ítem lleva **título**, **descripción** e **importancia**,
+separados por líneas en blanco:
+
+```markdown
+1. <Título> — <tipo o resumen opcional>:
+
+<qué es o qué hace>. (`archivo:línea`)
+
+Importancia: <por qué importa; qué se rompe o mejora>.
+```
+
+Nunca viñetas ni ítems de una sola línea. Quedan fuera los esquemas fijos: tablas, checkboxes
+(`- [ ]`), el `## Backlog` y el `## Estrategia de tests` del `plan.md`, y los escenarios
+DADO/CUANDO/ENTONCES.
+
 ## 0. Idioma
 
 Responde en mi idioma y refleja el mismo tono que el resto de SDA: breve, concreto, sin ceremonia.
@@ -109,12 +127,17 @@ otras opciones. No encadenes preguntas.
 1. Confirma la HU (solo si no es obvia; si lo es, dilo y sigue).
 2. Ejecuta `sync-hu --hu HU<n>` sin flags para ver el estado actual de su tarjeta.
 3. Pregunta **una sola vez**, con opciones múltiples, qué hago con la tarjeta:
-   - mover a **En proceso**
-   - mover a **En revisión**
-   - sincronizar descripción (`--desc`)
-   - checklist desde `tasks.md` (`--checklist`; solo fases 1–3, nunca marca pasos ni revisión manual)
-   - añadir comentario (`--comment`)
-   - añadir enlace de commit/PR (`--link`)
+   1. mover a **En proceso**
+
+   2. mover a **En revisión**
+
+   3. sincronizar descripción (`--desc`)
+
+   4. checklist desde `tasks.md` (`--checklist`; solo fases 1–3, nunca marca pasos ni revisión manual)
+
+   5. añadir comentario (`--comment`)
+
+   6. añadir enlace de commit/PR (`--link`)
 4. Dry-run con las flags elegidas, muestra el resultado y aplica con `--apply` tras mi OK.
 5. Ofrece los extras del paso 8.
 
@@ -164,13 +187,18 @@ renombradas, HUs huérfanas.
 
 Tras la acción principal, ofrece en una sola pregunta múltiple:
 
-- **Comentario libre** en la tarjeta (`--comment`).
-- **Enlace de commit o PR** (`--link`).
-- **Fecha de vencimiento** (avisa que requiere `PUT /cards/{id}` con `due`; si no está soportado en el
-  script, dilo en vez de improvisar).
-- **Archivar tarjetas finalizadas** del sprint (`archive-sprint`).
-- **Snapshot markdown** del estado (`snapshot --out backlog/<sprint>-trello.md --apply`).
-- **Re-sembrar descripciones** de todo el sprint (`seed --apply`).
+1. **Comentario libre** en la tarjeta (`--comment`).
+
+2. **Enlace de commit o PR** (`--link`).
+
+3. **Fecha de vencimiento** (avisa que requiere `PUT /cards/{id}` con `due`; si no está soportado en el
+   script, dilo en vez de improvisar).
+
+4. **Archivar tarjetas finalizadas** del sprint (`archive-sprint`).
+
+5. **Snapshot markdown** del estado (`snapshot --out backlog/<sprint>-trello.md --apply`).
+
+6. **Re-sembrar descripciones** de todo el sprint (`seed --apply`).
 
 ## Reglas duras
 

@@ -17,14 +17,32 @@ si no sincronizaste **y** archivaste, el cierre está incompleto y no debes escr
 **Nunca commitees.** Nunca ajustes un test ni código para "hacer pasar": si algo falla, lo reportas y
 te detienes.
 
+## Regla de listas
+
+Toda lista de contenido que escribas —en la respuesta o en un artefacto— va **numerada** y con
+**una línea en blanco entre ítems**. Cada ítem lleva **título**, **descripción** e **importancia**,
+separados por líneas en blanco:
+
+```markdown
+1. <Título> — <tipo o resumen opcional>:
+
+<qué es o qué hace>. (`archivo:línea`)
+
+Importancia: <por qué importa; qué se rompe o mejora>.
+```
+
+Nunca viñetas ni ítems de una sola línea. Quedan fuera los esquemas fijos: tablas, checkboxes
+(`- [ ]`), el `## Backlog` y el `## Estrategia de tests` del `plan.md`, y los escenarios
+DADO/CUANDO/ENTONCES.
+
 ## 0. Identifica la HU
 
-- Localiza `backlog/<sprint>/HU_NN/` y su `Plan.md`. Lee `spec.md`, `design.md`, `tasks.md`, el
-  `Plan.md` completos y, si existe, `revision.md` (barrido de huecos de `/sda-build`).
+- Localiza `backlog/<sprint>/HU_NN/` y su `plan.md`. Lee `spec.md`, `design.md`, `tasks.md`, el
+  `plan.md` completos y, si existe, `revision.md` (barrido de huecos de `/sda-build`).
 - Si el contexto no alcanza, deduce la candidata desde el diff de git y **confírmala conmigo antes
   de tocar nada**.
 - Si la HU ya está en `backlog/<sprint>/archive/HU_NN/`, el cierre ya se hizo: no la archives de
-  nuevo ni desarchives nada. Verifica que `Plan.md` y las specs estén sincronizados, repórtalo y
+  nuevo ni desarchives nada. Verifica que `plan.md` y las specs estén sincronizados, repórtalo y
   pasa directo a la pregunta del sprint (paso 9) si corresponde.
 - Si el plan vive en `backlog/archive/<sprint>/`, ya estaba completo: no lo desarchives; repórtalo y
   confirma.
@@ -39,13 +57,13 @@ te detienes.
 ## 2. Valida las reglas
 
 **a) Tests nuevos.** Los archivos de tests unitarios y de integración nuevos —colocados junto al
-componente o en carpetas separadas, según la `estructura` del `Plan.md`— son lo esperado. Si un
+componente o en carpetas separadas, según la `estructura` del `plan.md` — son lo esperado. Si un
 test preexistente aparece modificado/eliminado sin aprobación explícita, detente. Comprueba que el
 test nuevo no se haya retocado después del verde.
 
 **b) Lógica adyacente y tests.** Identifica módulos tocados y sus consumidores; revisa que los flujos
 vecinos sigan coherentes. **Corre los comandos de unitarios e integración del `## Estrategia de
-tests` del `Plan.md`**: los escenarios de la HU deben pasar en verde. Si el `Plan.md` no tiene
+tests` del `plan.md`**: los escenarios de la HU deben pasar en verde. Si el `plan.md` no tiene
 estrategia de tests, detente y avísame antes de cerrar. Además, corre la suite completa y el linter
 (revisa `package.json`/`AGENTS.md`); si se tocó arranque/rutas/bundle, también el build. Muestra
 evidencia.
@@ -71,7 +89,7 @@ Recorre todos los checkboxes de `tasks.md`:
 ## 3. Decide
 
 - **Todo en verde** (incluidos los tests unitarios y de integración de la HU con los comandos del
-  `Plan.md`) y **sin pendientes manuales** → paso 4.
+  `plan.md`) y **sin pendientes manuales** → paso 4.
 - **Regla rota** → no marques, no sincronices ni archives. Informe breve: regla, evidencia
   (`archivo:línea`, comando), impacto, opciones; pregunta cómo seguir.
 
@@ -152,7 +170,7 @@ backlog: detente y repórtalo.
   `tasks.md` usa el formato viejo (lista plana), distinguí las manuales por su descripción y no las
   marques.
 
-**En `Plan.md`:**
+**En `plan.md`:**
 - Marca `- [x]` únicamente la línea de esa HU en el Backlog, sin juntar checkboxes: cada uno
   conserva su párrafo (línea en blanco antes y después).
 - Actualiza `## Estado de implementación`:
@@ -178,10 +196,18 @@ una entrada:
 **Qué se implementó:** resumen funcional.
 
 **Cambios por archivo:**
-- `ruta/relativa` — qué hace o cambió.
+1. `ruta/relativa` — <tipo>:
+
+<qué hace o cambió>.
+
+Importancia: <qué flujo depende de este archivo>.
 
 **Piezas nuevas:**
-- `nombre` — para qué sirve. (`ruta:línea`)
+1. `nombre` — <tipo>:
+
+<para qué sirve>. (`ruta:línea`)
+
+Importancia: <qué habilita y qué se rompe si cambia>.
 
 **Pruebas:** archivos, cantidad de tests unitarios e integración y validaciones, comandos con resultado.
 
@@ -212,7 +238,7 @@ Con las specs sincronizadas y el backlog marcado, mueve la carpeta de la HU. Est
   no borres.
 - Verifica que la ruta vieja ya no exista y que la nueva contenga los artefactos. Si algo falló,
   detente y repórtalo: el cierre queda incompleto.
-- No toques `Plan.md` por el archivado. La HU sigue `[x]` y el plan no cambia.
+- No toques `plan.md` por el archivado. La HU sigue `[x]` y el plan no cambia.
 
 ## 8. Sincroniza Trello (opcional, solo si está configurado)
 
@@ -239,7 +265,7 @@ Reglas duras:
   hazlo con la API de Trello
   (`PUT https://api.trello.com/1/cards/{id}?dueComplete=true&key=<KEY>&token=<TOKEN>`) leyendo las
   credenciales de `~/.sda/credentials.json`. Nunca imprimas la key ni el token y verificá con
-  `GET /1/cards/{id}?fields=name,idList,due` y `dueComplete` que quedó en `true`.
+  `GET /1/cards/{id}?fields=name,idList,dueComplete` que quedó en `true`.
 - Si no hay configuración de Trello, no lo menciones.
 - Nunca lo hagas sin mi confirmación, y nunca antes de sincronizar las specs y archivar la HU.
 - La HU ya vive en `backlog/<sprint>/archive/HU_NN/`: usá esa ruta en el comentario de cierre y no
@@ -268,24 +294,28 @@ Solo cuando **acabas de archivar la última HU pendiente** del Backlog:
 
 Mensaje breve y claro:
 
-- ✅ `HU_NN` validada, HU marcada, spec sincronizada en **todas** las raíces detectadas
-  (`specs/<capability>/spec.md` y cada espejo) y archivada en
-  `backlog/<sprint>/archive/HU_NN/`. Enumera las rutas tocadas; no resumas "spec sincronizada" con
-  una sola.
-- Dos o tres datos: qué quedó funcionando y verificaciones en verde. Los pendientes manuales ya
-  deben estar en `[x]` para llegar acá; si el usuario los marcó sin ejecutarlos, decí "validada en
-  código, pendiente de puesta en marcha".
-- Si archivaste el sprint, di la ruta nueva. Si no, que el plan sigue en `backlog/<sprint>/`.
-- Si sincronizaste Trello, di el enlace de la tarjeta, en qué lista quedó y que está marcada como
-  completada (`dueComplete=true`), sin checklist.
-- Sugerencia de commit, sin commitear.
+1. ✅ `HU_NN` validada, HU marcada, spec sincronizada en **todas** las raíces detectadas
+   (`specs/<capability>/spec.md` y cada espejo) y archivada en
+   `backlog/<sprint>/archive/HU_NN/`. Enumera las rutas tocadas; no resumas "spec sincronizada" con
+   una sola.
+
+2. Dos o tres datos: qué quedó funcionando y verificaciones en verde. Los pendientes manuales ya
+   deben estar en `[x]` para llegar acá; si el usuario los marcó sin ejecutarlos, decí "validada en
+   código, pendiente de puesta en marcha".
+
+3. Si archivaste el sprint, di la ruta nueva. Si no, que el plan sigue en `backlog/<sprint>/`.
+
+4. Si sincronizaste Trello, di el enlace de la tarjeta, en qué lista quedó y que está marcada como
+   completada (`dueComplete=true`), sin checklist.
+
+5. Sugerencia de commit, sin commitear.
 
 **Checklist obligatorio antes de responder** (si alguna casilla queda vacía, no cierres:
 completala o reportá por qué no se pudo):
 
 - [ ] specs vivas sincronizadas en `specs/<capability>/spec.md` y en cada espejo detectado.
 - [ ] `tasks.md` sin ningún checkbox pendiente.
-- [ ] línea de la HU en `[x]` en `Plan.md`, con estado y esfuerzo recalculados.
+- [ ] línea de la HU en `[x]` en `plan.md`, con estado y esfuerzo recalculados.
 - [ ] historial agregado en `spec.md` sin duplicar.
 - [ ] `HU_NN` movida a `backlog/<sprint>/archive/HU_NN/` y verificada.
 - [ ] pregunta del sprint hecha (si correspondía) y, si Trello está configurado, tarjeta movida a

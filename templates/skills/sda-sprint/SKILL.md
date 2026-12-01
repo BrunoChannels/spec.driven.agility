@@ -1,6 +1,6 @@
 ---
 name: sda-sprint
-description: Crea o actualiza el backlog de un sprint como historias de usuario verticales, asigna esfuerzo de un dígito (1, 2, 3, 5, 8) y total del sprint. Define o hereda la estrategia de tests (runner, estructura de los tests y directorios de unitarios e integración) y la guarda en el Plan.md. Sin criterios de aceptación ni implementación; eso es /sda-spec.
+description: Crea o actualiza el backlog de un sprint como historias de usuario verticales, asigna esfuerzo de un dígito (1, 2, 3, 5, 8) y total del sprint. Define o hereda la estrategia de tests (runner, estructura de los tests, y comandos y directorios de unitarios e integración) y la guarda en el plan.md. Sin criterios de aceptación ni implementación; eso es /sda-spec.
 disable-model-invocation: true
 ---
 
@@ -14,6 +14,24 @@ el desarrollo: este plan es la única fuente de verdad de estado, pero se toca s
 mensaje y en el backlog (la plantilla `Como…` → su equivalente en mi idioma). Si cambio de idioma,
 cambia conmigo.
 
+## Regla de listas
+
+Toda lista de contenido que escribas —en la respuesta o en un artefacto— va **numerada** y con
+**una línea en blanco entre ítems**. Cada ítem lleva **título**, **descripción** e **importancia**,
+separados por líneas en blanco:
+
+```markdown
+1. <Título> — <tipo o resumen opcional>:
+
+<qué es o qué hace>. (`archivo:línea`)
+
+Importancia: <por qué importa; qué se rompe o mejora>.
+```
+
+Nunca viñetas ni ítems de una sola línea. Quedan fuera los esquemas fijos: tablas, checkboxes
+(`- [ ]`), el `## Backlog` y el `## Estrategia de tests` del `plan.md`, y los escenarios
+DADO/CUANDO/ENTONCES.
+
 ## 1. Estrategia de tests (obligatoria, con herencia)
 
 Antes de armar el backlog, garantiza que la estrategia de tests esté definida: los tests son el
@@ -26,9 +44,9 @@ en este sprint si no.
 1. **Busca una decisión previa** con un `grep` acotado de `## Estrategia de tests` en los
    `backlog/**/plan.md` (sprints activos y `backlog/archive/`). Lee solo ese bloque; no leas los
    planes enteros.
-2. **Si existe**, hereda la más reciente: escribe ese mismo bloque en el nuevo `plan.md`. No
-   preguntes nada, **salvo que al bloque le falte `estructura`** (plan viejo): pregunta solo ese dato,
-   complétalo y guarda el bloque completo.
+2. **Si existe**, hereda la más reciente: escribe ese mismo bloque en el nuevo `plan.md`,
+   normalizado a la lista numerada de la plantilla. No preguntes nada, **salvo que al bloque le
+   falte `estructura`** (plan viejo): pregunta solo ese dato, complétalo y guarda el bloque completo.
 3. **Si no existe**, pregunta una cosa a la vez, con tu sugerencia:
    1. **Runner de tests** (node:test, Vitest, Jest, pytest…).
    2. **Estructura de los tests** — ¿`colocada` (atomic design: carpeta por componente) o `separada`?
@@ -49,10 +67,13 @@ Bloque exacto en el `plan.md` (debajo de `## Contexto`):
 
 ```markdown
 ## Estrategia de tests
-- **runner**: <nombre>
-- **estructura**: <colocada|separada|mixta> — <detalle: dónde conviven los tests>
-- **unitarios**: comando `<...>` — directorio `<...>`
-- **integración**: comando `<...>` — directorio `<...>`
+1. **runner**: <nombre>
+
+2. **estructura**: <colocada|separada|mixta> — <detalle: dónde conviven los tests>
+
+3. **unitarios**: comando `<...>` — directorio `<...>`
+
+4. **integración**: comando `<...>` — directorio `<...>`
 ```
 
 ## 2. Conversación
@@ -94,6 +115,7 @@ Decisiones caras: <las que aplican, o "ninguna">
 
 ## Backlog
 1. Como <actor>, quiero <acción>, para <beneficio>. — **2**
+
 2. Como <actor>, quiero <acción>, para <beneficio>. — **5** _(Requiere: #1)_
 
 **Total del sprint: 7 pts.**
@@ -124,10 +146,13 @@ Al terminar, ofrece guardar el plan acordado. No lo guardes sin mi OK.
 
 ## Estrategia de tests
 
-- **runner**: <nombre>
-- **estructura**: <colocada|separada|mixta> — <detalle: dónde conviven los tests>
-- **unitarios**: comando `<...>` — directorio `<...>`
-- **integración**: comando `<...>` — directorio `<...>`
+1. **runner**: <nombre>
+
+2. **estructura**: <colocada|separada|mixta> — <detalle: dónde conviven los tests>
+
+3. **unitarios**: comando `<...>` — directorio `<...>`
+
+4. **integración**: comando `<...>` — directorio `<...>`
 
 ## Estado de implementación
 

@@ -101,7 +101,7 @@ const CMD_COLOR = '\x1b[38;5;40m';
 const PROMPT_COLOR = '\x1b[3m\x1b[97m';
 
 const PANEL_GAP = '    ';
-const COMMAND_COLUMN = 15;
+const COMMAND_COLUMN = 17;
 
 function commandRow(command, description) {
   return [
@@ -124,6 +124,7 @@ const PANEL = {
   10: commandRow('/sda-spec', 'Write spec, design & tasks'),
   11: commandRow('/sda-build', 'Implement with TDD'),
   12: commandRow('/sda-end', 'Validate and sync specs'),
+  13: commandRow('/sda-sync-trello', 'Mirror backlog to Trello'),
   14: [{ text: 'Press Enter to continue...', color: PROMPT_COLOR }],
 };
 

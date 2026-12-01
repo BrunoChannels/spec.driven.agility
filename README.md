@@ -1,6 +1,6 @@
 # Spec-Driven Agility (SDA)
 
-> Versión actual: **0.15.0**
+> Versión actual: **0.16.0**
 
 CLI que instala la metodología **Spec-Driven Agility** en cualquier proyecto con [opencode](https://opencode.ai):
 backlog ágil de historias de usuario, artefactos por HU y **tests unitarios y de integración**.
@@ -32,7 +32,7 @@ Esto crea:
 plan y `specs/` la crea `/sda-end` al sincronizar la primera HU. Así el proyecto no queda con carpetas
 vacías y ninguna existente se reemplaza.
 
-Después ejecuta `/sda-sprint` en opencode: ahí se define (o se hereda de un sprint anterior) la estrategia de tests y queda guardada en el `Plan.md`.
+Después ejecuta `/sda-sprint` en opencode: ahí se define (o se hereda de un sprint anterior) la estrategia de tests y queda guardada en el `plan.md`.
 
 > **Otras raíces de specs vivas.** Si el repo ya trae otra raíz de specs de una metodología anterior
 > (por ejemplo `openspec/specs/`), `/sda-end` sincroniza la HU en **todas** las raíces: `specs/`
@@ -54,24 +54,89 @@ Re-sincroniza comandos, skills y subagente. No toca `backlog/` ni `specs/`.
 
 | Comando | Qué hace |
 |---|---|
-| `/sda-sprint` | Crea/actualiza el backlog, asigna el esfuerzo por HU y define/hereda la estrategia de tests (runner, estructura, comandos y directorios; guardada en `Plan.md`). |
+| `/sda-sprint` | Crea/actualiza el backlog, asigna el esfuerzo por HU y define/hereda la estrategia de tests (runner, estructura, comandos y directorios; guardada en `plan.md`). |
 | `/sda-explore` | Indaga código + specs vivas + estrategia de tests y acuerda el enfoque de una HU. |
 | `/sda-spec` | Escribe `spec.md` (escenarios de test), `design.md` y `tasks.md` por fases con pasos y pruebas manuales; ajusta el esfuerzo si el diseño lo cambia. |
 | `/sda-build` | Implementa con TDD: tests unitarios e integración → rojo → revisión → verde. Actualiza `tasks.md` en el mismo momento en que implementa cada tarea. Documenta siempre cada archivo tocado (tras las importaciones) y cada función creada, y actualiza la documentación obsoleta. Al cerrar, ofrece un barrido superficial de huecos con un subagente de solo lectura. |
 | `/sda-end` | Cierra la HU en una sola corrida: valida, pide confirmación, sincroniza specs vivas, marca la HU sin tocar los pasos ni las pruebas manuales, archiva la HU y ofrece archivar el sprint. |
 | `/sda-sync-trello` | Espeja el backlog en un tablero Kanban de Trello: configura credenciales y tablero, sube las HUs como tarjetas y actualiza o cierra la tarjeta de la HU en curso. |
 
+### Formato de entrega
+
+`/sda-explore` y `/sda-build` reportan siempre con la misma gramática: encabezado
+`## <emoji> <estado> · HU_NN — <título>` y bloques etiquetados en orden fijo. Los bloques que no
+aplican se omiten, la evidencia va como `archivo:línea` o comando exacto, y la última línea es
+`**Siguiente:**` con una sola acción o decisión.
+
+| Comando | Bloques |
+|---|---|
+| `/sda-explore` | 🧭 **Exploración** (`Leí`, `Hallazgos`, `Opciones`, `Enfoque`, `Tests previstos`, `Riesgos`) · ❓ **Duda** |
+| `/sda-build` | 🔴 **Rojo** · ⏸️ **Ajuste** · 🟢 **Verde** · 🔍 **Barrido** · ✅ **Entrega** |
+
+Ejemplo del bloque verde:
+
+```markdown
+## 🟢 Verde · HU_03 — Exportar conciliación
+
+**Tests:** 7 (5 unit + 2 integración) + 2 validaciones — `npm run test` ✅
+**Escenarios:** 01–05 ✅ · 06 fuera de alcance
+**Implementé:**
+
+1. `exportConciliation` — generador de Excel:
+
+arma el libro del período con moneda y fechas en es-AR. (`src/exports/xlsx.ts:12`)
+
+Importancia: concentra el formato que valida tesorería y evita duplicar estilos entre exportaciones.
+
+**tasks.md:** fase 1–2: 8/8 · fase 3: 2/2
+**Doc:** 4 archivos · 6 funciones · 1 doc actualizada
+**Manual para vos:** 4.1 <acción> · 5.1 <prueba>
+
+**Siguiente:** barrido de huecos (sí/no) · `/sda-end`.
+```
+
+### Formato de listas
+
+Toda lista de contenido que produzca un comando SDA —en la respuesta o en un artefacto— va
+**numerada** y con **una línea en blanco entre ítems**. Cada ítem lleva **título**, **descripción** e
+**importancia**, separados por líneas en blanco:
+
+```markdown
+1. AccesoGoogle — componente único de acceso:
+
+botón, aviso de términos, error inline y estado «conectando»; compartido por la puerta y la ficha.
+(`src/components/organisms/AccesoGoogle.jsx:19`)
+
+Importancia: evita duplicar lógica y textos entre la puerta de entrada y la ficha; centraliza estados
+de carga y cancelación, así que la experiencia y los errores son consistentes en toda la app.
+
+2. Funciones de sesión:
+
+`sesionConGoogle` / `fusionarSesion` / `sesionPendiente` — sesión local instantánea, fusión con los
+tokens y la cuenta de la API, y detección de respaldo pendiente. (`src/sync/sesion.js:35`)
+
+Importancia: permiten un arranque local-first; el usuario entra sin esperar a la red y reduce la
+pérdida de datos si falla la conexión.
+```
+
+Nunca se usan viñetas ni ítems de una sola línea. Quedan fuera los esquemas fijos: tablas, checkboxes
+(`- [ ]`), el `## Backlog` y el `## Estrategia de tests` del `plan.md`, y los escenarios
+DADO/CUANDO/ENTONCES. Aplica a los seis comandos y al subagente `sda-gap-scan`.
+
 ### Estrategia y estructura de tests
 
 `/sda-sprint` define —o hereda del sprint más reciente— la estrategia en el `## Estrategia de tests`
-del `Plan.md`:
+del `plan.md`:
 
 ```markdown
 ## Estrategia de tests
-- **runner**: Vitest
-- **estructura**: colocada — tests junto al componente, conviviendo con su CSS
-- **unitarios**: comando `npm run test:unit` — directorio `src/`
-- **integración**: comando `npm run test:integration` — directorio `test/integration/`
+1. **runner**: Vitest
+
+2. **estructura**: colocada — tests junto al componente, conviviendo con su CSS
+
+3. **unitarios**: comando `npm run test:unit` — directorio `src/`
+
+4. **integración**: comando `npm run test:integration` — directorio `test/integration/`
 ```
 
 La **estructura** decide dónde vive cada archivo de test:
@@ -82,7 +147,7 @@ La **estructura** decide dónde vive cada archivo de test:
 | `separada` | Código en `src/…` y tests en `test/unit/…` y `test/integration/…`. |
 | `mixta` | UI colocada junto al componente y backend/lógica en carpetas separadas. |
 
-`/sda-explore`, `/sda-spec`, `/sda-build` y `/sda-end` leen la estructura del `Plan.md`. Si un plan
+`/sda-explore`, `/sda-spec`, `/sda-build` y `/sda-end` leen la estructura del `plan.md`. Si un plan
 viejo ya tiene la estrategia pero le falta `estructura`, se pregunta solo ese dato y se completa el
 bloque.
 
@@ -111,7 +176,7 @@ el informe queda en `backlog/<sprint>/HU_NN/revision.md` y `/sda-end` lo refleja
 
 ### Esfuerzo
 
-Cada HU lleva un esfuerzo de un dígito (**1, 2, 3, 5 u 8**, Fibonacci) en su línea del `Plan.md`:
+Cada HU lleva un esfuerzo de un dígito (**1, 2, 3, 5 u 8**, Fibonacci) en su línea del `plan.md`:
 
 ```markdown
 - [ ] **HU1** — Como tesorera, quiero ... _(Esfuerzo: 2)_
@@ -153,7 +218,7 @@ de escribir nada exige `tasks.md` sin pendientes manuales y pide una confirmaci�
 toca nada.
 
 Al confirmar, la carpeta se mueve a `backlog/<sprint>/archive/HU_NN/` con el movimiento del sistema
-(nunca `git mv`, nunca commit) y el `Plan.md` no cambia. Hay dos niveles de archivo:
+(nunca `git mv`, nunca commit) y el `plan.md` no cambia. Hay dos niveles de archivo:
 
 | Nivel | Ruta | Cuándo |
 |---|---|---|
@@ -230,15 +295,15 @@ directamente. En CI o scripts se omite sola; también puedes forzarlo con `sda i
   `openspec/specs/`).
 - **Tests unitarios y de integración obligatorios** para proteger la lógica y los flujos entre
   módulos; exportación/datos exige validar **formato** y **peticiones**. Su ubicación la fija la
-  **estructura** del `Plan.md` (colocada, separada o mixta).
-- Cada HU lleva un **esfuerzo Fibonacci de un dígito** (1, 2, 3, 5, 8) y el `Plan.md` mantiene el
+  **estructura** del `plan.md` (colocada, separada o mixta).
+- Cada HU lleva un **esfuerzo Fibonacci de un dígito** (1, 2, 3, 5, 8) y el `plan.md` mantiene el
   total del sprint, lo implementado y lo pendiente.
 - `tasks.md` se agrupa por **fase** (tests, implementación, validaciones, pasos manuales y revisión
   manual); los pasos y las pruebas manuales los marca el usuario.
 - Cada HU cierra con un **barrido de huecos opcional** (subagente de solo lectura) que busca
   inconsistencias con impacto a largo plazo sin ampliar el alcance ni corregir por su cuenta.
 - Markdown puro, sin CLI de specs. La estrategia de tests se define o hereda en `/sda-sprint`
-  (runner, estructura, comandos y directorios) y vive en el `Plan.md`.
+  (runner, estructura, comandos y directorios) y vive en el `plan.md`.
 
 ## Desarrollo
 

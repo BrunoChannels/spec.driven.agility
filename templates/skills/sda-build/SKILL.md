@@ -9,18 +9,153 @@ disable-model-invocation: true
 Una HU completa por sesión. Los tests son la especificación; el código es lo mínimo que los cumple.
 Pasos grandes: **una HU = sus tests en verde = una entrega**. No se para en cada caso.
 
+## Regla de listas
+
+Toda lista de contenido que escribas —en la respuesta o en un artefacto— va **numerada** y con
+**una línea en blanco entre ítems**. Cada ítem lleva **título**, **descripción** e **importancia**,
+separados por líneas en blanco:
+
+```markdown
+1. <Título> — <tipo o resumen opcional>:
+
+<qué es o qué hace>. (`archivo:línea`)
+
+Importancia: <por qué importa; qué se rompe o mejora>.
+```
+
+Nunca viñetas ni ítems de una sola línea. Quedan fuera los esquemas fijos: tablas, checkboxes
+(`- [ ]`), el `## Backlog` y el `## Estrategia de tests` del `plan.md`, y los escenarios
+DADO/CUANDO/ENTONCES.
+
+## Formato de entrega
+
+Cada hito (rojo, ajuste, verde, barrido y entrega) se comunica con un bloque fijo. Las secciones de
+abajo describen el trabajo; esta describe **cómo se reporta**.
+
+### 🔴 Rojo
+
+```markdown
+## 🔴 Rojo · HU_03 — <título corto>
+
+**Tests:** 5 unitarios (`src/x/x.test.ts`) · 2 integración (`test/integration/x.test.ts`)
+**Escenarios:** 01–05 cubiertos · 06 fuera: <motivo>
+**Corrí:** `npm run test:unit` ❌ 5 fallos · `npm run test:integration` ❌ 2 fallos
+
+1. <escenario 01> — falla:
+
+<mensaje literal corto>.
+
+Importancia: <qué contrato de la spec protege>.
+
+2. <escenario 02> — falla:
+
+<mensaje literal corto>.
+
+Importancia: <qué contrato de la spec protege>.
+
+**Código:** no toqué nada.
+
+**Siguiente:** confirmá y paso a verde · pedime ajustes en los tests.
+```
+
+### ⏸️ Ajuste
+
+Solo si después del rojo pedís cambios en los tests antes de implementar.
+
+```markdown
+## ⏸️ Ajuste · HU_03 — <tema>
+
+**Cambié:** `ruta/test` — <qué y por qué>.
+**Rojo:** 5 fallos (antes 7).
+**Código:** sigue intacto.
+
+**Siguiente:** confirmá y paso a verde.
+```
+
+### 🟢 Verde
+
+```markdown
+## 🟢 Verde · HU_03 — <título corto>
+
+**Tests:** 7 (5 unit + 2 integración) + 2 validaciones — `<comando>` ✅
+**Escenarios:** 01–05 ✅ · 06 fuera de alcance
+**Implementé:**
+
+1. `<pieza>` — <tipo>:
+
+<para qué>. (`archivo:línea`)
+
+Importancia: <qué flujo habilita y qué se rompe si cambia>.
+
+**tasks.md:** fase 1–2: 8/8 · fase 3: 2/2
+**Doc:** 4 archivos · 6 funciones · 1 doc actualizada
+**Manual para vos:** 4.1 <acción> · 5.1 <prueba>
+
+**Siguiente:** barrido de huecos (sí/no) · `/sda-end`.
+```
+
+### 🔍 Barrido
+
+```markdown
+## 🔍 Barrido · HU_03 — <título corto>
+
+**Veredicto:** 3 hallazgos.
+| # | Severidad | Tipo | Evidencia | Impacto a largo plazo | Sugerencia |
+|---|---|---|---|---|---|
+| 1 | alta | hueco | `archivo:línea` | ... | ... |
+
+**Alcance:** <qué leí y qué quedó fuera>.
+**Guardado:** `backlog/<sprint>/HU_NN/revision.md` · solo en chat.
+No modifiqué nada.
+```
+
+### ✅ Entrega
+
+```markdown
+## ✅ Entrega · HU_03 — <título corto>
+
+**Verde:** 5 unitarios + 2 integración + 2 validaciones.
+**Doc:** 4 archivos y 6 funciones documentadas; 1 doc actualizada.
+**Piezas:**
+
+1. `<nombre>` — <tipo>:
+
+<para qué sirve>. (`archivo:línea`)
+
+Importancia: <qué centraliza, qué evita duplicar y qué se rompe si cambia>.
+
+**Manual:** 4.1 <paso> · 5.1 <prueba>
+**Decidí:** <juicio propio, si hubo>.
+**Barrido:** <3 hallazgos → `revision.md` | sin hallazgos relevantes>.
+**Commit sugerido:** `<tipo>(<scope>): <mensaje>`
+
+**Siguiente:** revisar juntos · ajustar algo · `/sda-end`.
+```
+
+### Reglas del formato
+
+- Encabezado fijo: `## <emoji> <estado> · HU_NN — <título corto>`.
+- Bloques en orden fijo; **se omiten los que no aplican** (`Barrido` solo si corriste el barrido).
+  Nunca dejes un `<>` sin rellenar.
+- Evidencia siempre literal: `archivo:línea` o el comando exacto con su resultado.
+- Una idea por ítem, sin párrafos de más de dos líneas ni recapitular lo ya dicho.
+- Números literales: tests, archivos, funciones, escenarios.
+- Listas numeradas con título, descripción e `Importancia:` (ver `## Regla de listas`).
+- Tabla solo en `Barrido`; en el resto, listas numeradas.
+- La última línea es siempre `**Siguiente:**` con una sola acción o decisión.
+
 ## 1. Revisión
 
 - Lee los artefactos de la HU: `backlog/<sprint>/HU_NN/{spec,design,tasks}.md`. Son el insumo
   esperado; si no están, pídemelos.
-- Lee el `## Estrategia de tests` del `Plan.md`: runner, estructura, comando y directorio de unitarios,
+- Lee el `## Estrategia de tests` del `plan.md`: runner, estructura, comando y directorio de unitarios,
   y comando y directorio de integración. Si no está, avísame y lo decidimos antes de escribir tests.
 - Contrasta el plan con el código actual. Si algo ya no encaja, dímelo antes de empezar.
 
 ## 2. Tests primero
 
 - Escribe los tests **a partir de los escenarios de `spec.md`**, en el runner, la estructura y los
-  directorios que diga el `Plan.md`.
+  directorios que diga el `plan.md`.
 - **Ubicá los archivos según `estructura`:** `colocada` → `<Componente>/<Componente>.test.<ext>` junto
   al componente y su CSS; `separada` → directorios de unitarios e integración del plan; `mixta` → UI
   colocada y backend en los directorios.
@@ -31,9 +166,10 @@ Pasos grandes: **una HU = sus tests en verde = una entrega**. No se para en cada
 - Si la HU tiene sección **Validaciones obligatorias**, agrega los tests de **formato** (contenido
   exportado: celdas, moneda, fechas, encoding) y de **petición** (contrato del sync/API: payload,
   ids, idempotencia).
-- **Corre y muestra rojo** una sola vez, antes de tocar código.
+- **Corre y muestra rojo** una sola vez, antes de tocar código, con el bloque `### 🔴 Rojo`.
 - **Detente para revisión.** Después de mostrar el rojo, espera mi confirmación explícita. No
-  implementes nada hasta que te lo diga, esto es una obligación.
+  implementes nada hasta que te lo diga, esto es una obligación. Si te pido ajustes a los tests,
+  mostralos con el bloque `### ⏸️ Ajuste` y volvé a detenerte.
 - Si los tests no se pueden escribir con la estrategia del proyecto sin agregar dependencias,
   **párate y conversa** (no agregues librerías en silencio).
 
@@ -42,8 +178,8 @@ Pasos grandes: **una HU = sus tests en verde = una entrega**. No se para en cada
 1. Al recibir mi confirmación, marcá `[x]` las tareas de la fase de tests en `tasks.md` y después
    implementá toda la HU hasta verde, sin paradas intermedias y sin sumar casos no declarados en la
    spec. Documentá en esta misma pasada, según la sección **4. Documentación**.
-2. Corre los tests unitarios y los de integración y muestra verde. Marcá `[x]` las tareas de
-   implementación y validaciones en `tasks.md`.
+2. Corre los tests unitarios y los de integración y muestra verde con el bloque `### 🟢 Verde`.
+   Marcá `[x]` las tareas de implementación y validaciones en `tasks.md`.
 3. En caso de que la implementación requiera tocar tests existentes, **párate y conversa** antes de cambiar nada. Explica qué falla, por qué y qué cambiará.
 4. Si la implementación necesita una acción manual tuya (variable de entorno en el servidor, SQL en
    una base real, secreto, DNS, webhook, deploy), agregala a `## Pasos manuales` en `tasks.md` con la
@@ -116,12 +252,13 @@ Con la HU en verde, antes del cierre, ofrecé un barrido superficial de solo lec
 3. Si digo que sí, lanzá el subagente `sda-gap-scan` con la herramienta de subagentes. Si el agente no
    está disponible, usá `explore` con el mismo brief. Si tampoco podés, avisá y cerrá normal.
 4. Brief compacto (no pegues el diff completo):
-   - rutas de `backlog/<sprint>/HU_NN/`, su `Plan.md` y `specs/<capability>/spec.md`;
+   - rutas de `backlog/<sprint>/HU_NN/`, su `plan.md` y `specs/<capability>/spec.md`;
    - archivos tocados (`git status --short` y `git diff --stat`);
    - una o dos líneas de qué entrega la HU;
    - comandos de unitarios e integración y que están en verde;
    - mi idioma y **"no modifiques nada"**.
-5. Esperá el informe antes de cerrar.
+5. Esperá el informe antes de cerrar y mostralo con el bloque `### 🔍 Barrido` (tabla del agente,
+   veredicto, alcance y dónde quedó guardado).
 6. **No arregles nada** de lo que reporte: ni código, ni tests, ni artefactos. Tampoco lo conviertas en
    tarea por tu cuenta.
 7. Si hay un hallazgo **alto** que contradice `spec.md`/`design.md` o deja un contrato ambiguo,
@@ -133,35 +270,32 @@ Con la HU en verde, antes del cierre, ofrecé un barrido superficial de solo lec
 
 ## 6. Entrega
 
-Un único mensaje de cierre:
+Un único mensaje de cierre con el bloque `### ✅ Entrega`. Rellená solo los bloques que aplican:
 
-```
-✅ <HU_NN> verde: <n> tests unitarios + <n> tests de integración + <n> validaciones de formato/petición.
-Doc: <n> archivos y <n> funciones documentadas; <n> docs actualizadas.
-Piezas creadas:
-1. `<nombre>` — <para qué sirve>. (`archivo:línea`)
-2. ...
-Manual: <pasos de `## Pasos manuales` y pruebas de `## Revisión manual` que quedan para vos>
-Decidí: <juicio propio, si hubo>
-🔍 Barrido: <n> hallazgos — <guardado en `revision.md` | solo en chat>
-1. [alta] <tipo> — `archivo:línea` — <impacto> → <sugerencia>
-¿Reviso contigo, ajusto algo o cierro con /sda-end?
-```
+- `**Verde:**` — cantidad de tests unitarios, integración y validaciones, con el resultado exacto.
+- `**Doc:**` — contá solo lo que efectivamente tocaste: archivos con comentario de archivo, funciones
+  con su línea y documentos preexistentes corregidos. Si no aplica (por ejemplo, solo JSON), decilo en
+  una línea en lugar de inventar números.
+- `**Piezas:**` — listado ordenado y solo lo nuevo: título, descripción con `archivo:línea` e
+  `Importancia:` según `## Regla de listas`.
+- `**Manual:**` — pasos de `## Pasos manuales` y pruebas de `## Revisión manual` que quedan para el
+  usuario.
+- `**Decidí:**` — solo si hubo juicio propio.
+- `**Barrido:**` — solo si corriste el barrido. Si no hubo hallazgos, `sin hallazgos relevantes`.
+- `**Commit sugerido:**` — solo si es buen punto (funcionalidad y refactor en commits distintos).
+  **Nunca commitees.**
+- `**Siguiente:**` — siempre: revisar juntos, ajustar algo o `/sda-end`.
 
-- Incluí el bloque `🔍 Barrido` solo si corriste el barrido. Si no hubo hallazgos, escribí
-  `🔍 Barrido: sin hallazgos relevantes.`
+Reglas adicionales:
+
 - No marques las tareas de `## Pasos manuales` ni de `## Revisión manual`: las marca el usuario.
   Marca solo las fases de tests, implementación y validaciones. Si `tasks.md` usa el formato viejo
   (lista plana), distinguilas por su descripción.
-- Listado ordenado y solo lo nuevo: nombre, para qué sirve, dónde vive.
-- En `Doc` contá solo lo que efectivamente tocaste: archivos con comentario de archivo, funciones con
-  su línea y documentos preexistentes corregidos. Si no aplica (por ejemplo, solo JSON), decilo en una
-  línea en lugar de inventar números.
 - Si existe `.opencode/trello.json`, ofrece una sola vez mover la tarjeta de esta HU a **En revisión**
   con la skill `sda-sync-trello` (opcional, nunca automático). Si no hay configuración de Trello, no
   lo menciones.
-- Sugiere mensaje de commit si es buen punto (funcionalidad y refactor en commits distintos).
-  **Nunca commitees.**
+- Si hubo un hallazgo **alto** que contradice `spec.md`/`design.md`, mostralo dentro del bloque
+  `🔍 Barrido` antes de cerrar y preguntá cómo seguir.
 
 ## Parar solo si
 
@@ -181,7 +315,7 @@ Decidí: <juicio propio, si hubo>
 - El valor esperado sale del escenario de `spec.md`, **nunca** de la misma lógica que el código.
 - Se prueba el comportamiento por la interfaz pública, no detalles internos.
 - Formato y peticiones se validan siempre que la HU toque exportación o datos.
-- El runner, la **estructura** y la ubicación los manda el `## Estrategia de tests` del `Plan.md`; no
+- El runner, la **estructura** y la ubicación los manda el `## Estrategia de tests` del `plan.md`; no
   improvises.
 - **Cada test documentado** con una descripción encima que cite el escenario de la spec:
 
