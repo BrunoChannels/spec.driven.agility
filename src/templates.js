@@ -18,3 +18,9 @@ export const SKILLS_DIR = path.join(TEMPLATES_DIR, 'skills');
 /** Definiciones de subagentes `sda-*`. */
 export const AGENTS_DIR = path.join(TEMPLATES_DIR, 'agents');
 
+/** Skills `sda-*` adaptadas para Pi (`.agents/skills/`). */
+export const PI_SKILLS_DIR = path.join(TEMPLATES_DIR, 'pi-skills');
+
+/** Plantillas de comandos `/sda-*` para Pi (`.pi/prompts/`). */
+export const PI_PROMPTS_DIR = path.join(TEMPLATES_DIR, 'pi-prompts');
+

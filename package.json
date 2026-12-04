@@ -1,7 +1,7 @@
 {
   "name": "spec-driven-agility",
-  "version": "0.16.0",
-  "description": "Metodología Spec-Driven Agility (SDA): backlog ágil, artefactos por HU y tests unitarios e integración. Instala los comandos /sda-* en opencode.",
+  "version": "0.18.0",
+  "description": "Metodología Spec-Driven Agility (SDA): backlog ágil, artefactos por HU y tests unitarios e integración. Instala los comandos /sda-* en opencode y en pi.",
   "type": "module",
   "bin": {
     "sda": "bin/sda.js"
@@ -20,6 +20,7 @@
     "spec-driven",
     "sda",
     "opencode",
+    "pi",
     "backlog",
     "agile",
     "tdd",

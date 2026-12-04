@@ -1,18 +1,23 @@
 ---
 name: sda-end
-description: Cierra la HU recién implementada en una sola corrida: valida tests unitarios e integración en verde y regresiones, exige tasks.md completo, pide confirmación, sincroniza la spec de la HU en TODAS las raíces de specs vivas (specs/ y espejos como openspec/specs/), marca la HU en el checklist del Plan, agrega historial, archiva la HU en backlog/<sprint>/archive/, marca la tarjeta de Trello como completada (dueComplete, nunca checklist) y ofrece archivar el sprint. Nunca commitea.
+description: Cierra la HU recién implementada en una sola corrida: valida tests unitarios e integración en verde y regresiones, exige tasks.md completo, sincroniza la spec de la HU en TODAS las raíces de specs vivas (specs/ y espejos como openspec/specs/), marca la HU en el checklist del Plan, agrega historial, archiva la HU en backlog/<sprint>/archive/, marca la tarjeta de Trello como completada (dueComplete, nunca checklist) y ofrece archivar el sprint. Nunca commitea.
 disable-model-invocation: true
 ---
 
 # Cerrar historia (SDA)
 
 Cierras la HU que se acaba de implementar con `/sda-build`. Este comando es **todo en uno**: valida,
-confirma, sincroniza las specs vivas y **archiva la carpeta de la HU**. No existe un cierre a medias:
-si no sincronizaste **y** archivaste, el cierre está incompleto y no debes escribir el mensaje final.
+sincroniza las specs vivas y **archiva la carpeta de la HU**, sin pedir confirmación. No existe un
+cierre a medias: si no sincronizaste **y** archivaste, el cierre está incompleto y no debes escribir
+el mensaje final.
 
-**Orden obligatorio:** `0. Identificar → 1. Recorrer → 2. Validar → 3. Decidir → 4. Confirmar →
-5. Sincronizar specs → 6. Marcar backlog e historial → 7. Archivar la HU → 8. Trello (opcional) →
-9. Preguntar por el sprint → 10. Cerrar.`
+**Orden obligatorio:** `0. Identificar → 1. Recorrer → 2. Validar → 3. Decidir → 4. Sincronizar
+specs → 5. Marcar backlog e historial → 6. Archivar la HU → 7. Trello (opcional) → 8. Preguntar por
+el sprint → 9. Cerrar.`
+
+**Sin confirmación previa.** Con todo en verde y `tasks.md` sin pendientes manuales, el cierre **se
+ejecuta**: no existe el paso «¿estás seguro?». Solo preguntas cuando falta un dato o hay una decisión
+que no es tuya: HU ambigua, destino de archivado ya ocupado, oferta de Trello y archivado del sprint.
 
 **Nunca commitees.** Nunca ajustes un test ni código para "hacer pasar": si algo falla, lo reportas y
 te detienes.
@@ -43,7 +48,7 @@ DADO/CUANDO/ENTONCES.
   de tocar nada**.
 - Si la HU ya está en `backlog/<sprint>/archive/HU_NN/`, el cierre ya se hizo: no la archives de
   nuevo ni desarchives nada. Verifica que `plan.md` y las specs estén sincronizados, repórtalo y
-  pasa directo a la pregunta del sprint (paso 9) si corresponde.
+  pasa directo a la pregunta del sprint (paso 8) si corresponde.
 - Si el plan vive en `backlog/archive/<sprint>/`, ya estaba completo: no lo desarchives; repórtalo y
   confirma.
 
@@ -77,7 +82,7 @@ aquí.
 **e) Gate de `tasks.md` (obligatorio antes de escribir nada).** El archivado exige la HU completa.
 Recorre todos los checkboxes de `tasks.md`:
 
-- Las fases del agente (tests, implementación, validaciones) **no bloquean**: las marca el paso 6.
+- Las fases del agente (tests, implementación, validaciones) **no bloquean**: las marca el paso 5.
 - Cualquier checkbox sin `[x]` en una sección cuyo título contenga **manual**
   (`## Pasos manuales`, `## Revisión manual`, con cualquier numeración) **bloquea el cierre**.
 - Si hay pendientes manuales: **no sincronices, no marques y no archives**. Listá cada uno con su
@@ -93,22 +98,10 @@ Recorre todos los checkboxes de `tasks.md`:
 - **Regla rota** → no marques, no sincronices ni archives. Informe breve: regla, evidencia
   (`archivo:línea`, comando), impacto, opciones; pregunta cómo seguir.
 
-## 4. Confirma antes de escribir
+## 4. Sincroniza las specs vivas (todas las raíces)
 
-Con todo en verde y `tasks.md` sin pendientes manuales, detente y pregunta con la herramienta de
-preguntas:
-
-> **¿Estás seguro de que querés sincronizar las specs vivas y archivar `HU_NN` en
-> `backlog/<sprint>/archive/`?**
-
-- Antes de preguntar, descubre en **solo lectura** las raíces de specs vivas (paso 5a) y muéstralas:
-  `specs/<capability>/spec.md` y cada espejo detectado (p. ej.
-  `openspec/specs/<capability>/spec.md`).
-- Opciones: **Sí, sincronizar y archivar** / **No, dejar todo como está**.
-- **No** → no escribas, no muevas y no marques nada. Decí que el cierre quedó pendiente y termina.
-- Solo con **Sí** pasas al paso 5. Esta confirmación no se salta ni se asume.
-
-## 5. Sincroniza las specs vivas (todas las raíces)
+No pidas confirmación para escribir: el verde y el gate de `tasks.md` son la autorización. Deja
+constancia de las rutas en el mensaje final del paso 9.
 
 Una spec sincronizada en una sola raíz es una sincronización incompleta. Antes de editar, descubre
 **todas las raíces de specs vivas** del repo y sincroniza la HU en cada una; ninguna se omite.
@@ -160,7 +153,7 @@ Una spec sincronizada en una sola raíz es una sincronización incompleta. Antes
 principal y espejos) y confirma que la HU quedó en todos. Si un destino queda fuera, no marques el
 backlog: detente y repórtalo.
 
-## 6. Marca el backlog
+## 5. Marca el backlog
 
 **En `tasks.md`:**
 - Marca `- [x]` las tareas de las fases de tests, implementación y validaciones que falten.
@@ -225,7 +218,7 @@ Si existe `revision.md` en la HU, incluí en **Otros** los hallazgos que sigan a
 arregles aquí. Si el historial ya tiene la entrada de cierre de esta HU (misma fecha y título), **no
 la dupliques**: conservala tal cual.
 
-## 7. Archiva la HU
+## 6. Archiva la HU
 
 Con las specs sincronizadas y el backlog marcado, mueve la carpeta de la HU. Este paso es
 **obligatorio**, no opcional: es la segunda mitad del cierre.
@@ -240,7 +233,7 @@ Con las specs sincronizadas y el backlog marcado, mueve la carpeta de la HU. Est
   detente y repórtalo: el cierre queda incompleto.
 - No toques `plan.md` por el archivado. La HU sigue `[x]` y el plan no cambia.
 
-## 8. Sincroniza Trello (opcional, solo si está configurado)
+## 7. Sincroniza Trello (opcional, solo si está configurado)
 
 Si existe `.opencode/trello.json` en el proyecto **y** la HU quedó validada en el paso 3, ofrece una
 sola vez marcar su tarjeta como completada.
@@ -272,7 +265,7 @@ Reglas duras:
   la muevas de vuelta.
 - Este paso no cambia el plan, ni `tasks.md`, ni las specs: solo habla con Trello.
 
-## 9. Pregunta si se archiva el sprint
+## 8. Pregunta si se archiva el sprint
 
 Solo cuando **acabas de archivar la última HU pendiente** del Backlog:
 
@@ -290,7 +283,7 @@ Solo cuando **acabas de archivar la última HU pendiente** del Backlog:
 - Si queda alguna HU sin marcar, **no preguntes ni archives el sprint**: el plan sigue en
   `backlog/<sprint>/`.
 
-## 10. Cierra
+## 9. Cierra
 
 Mensaje breve y claro:
 
@@ -321,5 +314,5 @@ completala o reportá por qué no se pudo):
 - [ ] pregunta del sprint hecha (si correspondía) y, si Trello está configurado, tarjeta movida a
   *Finalizado* y marcada como completada (`dueComplete=true`), sin checklist.
 
-No cierres con pregunta: las únicas permitidas son la confirmación del paso 4 y la del archivado
-del sprint en el paso 9.
+No cierres con pregunta: el cierre no se confirma. Las únicas preguntas permitidas son la del
+archivado del sprint (paso 8) y la de Trello (paso 7).

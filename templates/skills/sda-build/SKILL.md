@@ -23,14 +23,33 @@ separados por líneas en blanco:
 Importancia: <por qué importa; qué se rompe o mejora>.
 ```
 
-Nunca viñetas ni ítems de una sola línea. Quedan fuera los esquemas fijos: tablas, checkboxes
-(`- [ ]`), el `## Backlog` y el `## Estrategia de tests` del `plan.md`, y los escenarios
-DADO/CUANDO/ENTONCES.
+En los **artefactos** (`spec.md`, `design.md`, `tasks.md`, `revision.md`) rige ese formato de tres
+bloques. En el **reporte del chat** rige el `## Presupuesto de texto`: listas numeradas de una línea
+por ítem, con `Importancia:` inline.
+
+Nunca viñetas. Quedan fuera los esquemas fijos: tablas, checkboxes (`- [ ]`), el `## Backlog` y el
+`## Estrategia de tests` del `plan.md`, y los escenarios DADO/CUANDO/ENTONCES.
 
 ## Formato de entrega
 
 Cada hito (rojo, ajuste, verde, barrido y entrega) se comunica con un bloque fijo. Las secciones de
-abajo describen el trabajo; esta describe **cómo se reporta**.
+abajo describen el trabajo; esta describe **cómo se reporta**: corto.
+
+## Presupuesto de texto
+
+1. **Tope:** 20 líneas por bloque (las tablas no cuentan).
+
+2. **Ítems:** máximo 3 por bloque — los que cambian el contrato o el flujo.
+
+3. **Una línea por ítem:** `<título>` — <qué hace> (`archivo:línea`) · Importancia: <una frase>.
+
+4. **Sin prosa suelta:** el detalle vive en `tasks.md`, `revision.md` o el código; el chat resume.
+
+5. **Dudas y paradas:** máximo 4 líneas — qué necesito y qué opciones hay.
+
+Si el material no entra, recortá descripción y evidencia secundaria, nunca el tope: un bloque de 3
+ítems con `archivo:línea` vale más que uno de 9 sin foco. Si te pido profundizar («explicame»,
+«detallá»), ampliá **solo el bloque que pedí**.
 
 ### 🔴 Rojo
 
@@ -41,17 +60,9 @@ abajo describen el trabajo; esta describe **cómo se reporta**.
 **Escenarios:** 01–05 cubiertos · 06 fuera: <motivo>
 **Corrí:** `npm run test:unit` ❌ 5 fallos · `npm run test:integration` ❌ 2 fallos
 
-1. <escenario 01> — falla:
+1. <escenario 01> — falla: <mensaje literal corto> · Importancia: <qué contrato de la spec protege>.
 
-<mensaje literal corto>.
-
-Importancia: <qué contrato de la spec protege>.
-
-2. <escenario 02> — falla:
-
-<mensaje literal corto>.
-
-Importancia: <qué contrato de la spec protege>.
+2. <escenario 02> — falla: <mensaje literal corto> · Importancia: <qué contrato de la spec protege>.
 
 **Código:** no toqué nada.
 
@@ -81,11 +92,7 @@ Solo si después del rojo pedís cambios en los tests antes de implementar.
 **Escenarios:** 01–05 ✅ · 06 fuera de alcance
 **Implementé:**
 
-1. `<pieza>` — <tipo>:
-
-<para qué>. (`archivo:línea`)
-
-Importancia: <qué flujo habilita y qué se rompe si cambia>.
+1. `<pieza>` — <tipo>: <para qué> (`archivo:línea`) · Importancia: <qué flujo habilita>.
 
 **tasks.md:** fase 1–2: 8/8 · fase 3: 2/2
 **Doc:** 4 archivos · 6 funciones · 1 doc actualizada
@@ -118,11 +125,7 @@ No modifiqué nada.
 **Doc:** 4 archivos y 6 funciones documentadas; 1 doc actualizada.
 **Piezas:**
 
-1. `<nombre>` — <tipo>:
-
-<para qué sirve>. (`archivo:línea`)
-
-Importancia: <qué centraliza, qué evita duplicar y qué se rompe si cambia>.
+1. `<nombre>` — <tipo>: <para qué sirve> (`archivo:línea`) · Importancia: <qué centraliza>.
 
 **Manual:** 4.1 <paso> · 5.1 <prueba>
 **Decidí:** <juicio propio, si hubo>.
@@ -138,9 +141,10 @@ Importancia: <qué centraliza, qué evita duplicar y qué se rompe si cambia>.
 - Bloques en orden fijo; **se omiten los que no aplican** (`Barrido` solo si corriste el barrido).
   Nunca dejes un `<>` sin rellenar.
 - Evidencia siempre literal: `archivo:línea` o el comando exacto con su resultado.
-- Una idea por ítem, sin párrafos de más de dos líneas ni recapitular lo ya dicho.
+- Una idea por ítem, en una línea, sin párrafos ni recapitular lo ya dicho.
 - Números literales: tests, archivos, funciones, escenarios.
-- Listas numeradas con título, descripción e `Importancia:` (ver `## Regla de listas`).
+- Listas numeradas de una línea con `Importancia:` inline (ver `## Presupuesto de texto`); en
+  artefactos, el formato de tres bloques de `## Regla de listas`.
 - Tabla solo en `Barrido`; en el resto, listas numeradas.
 - La última línea es siempre `**Siguiente:**` con una sola acción o decisión.
 

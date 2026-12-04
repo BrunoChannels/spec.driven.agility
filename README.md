@@ -1,8 +1,8 @@
 # Spec-Driven Agility (SDA)
 
-> Versión actual: **0.16.0**
+> Versión actual: **0.18.0**
 
-CLI que instala la metodología **Spec-Driven Agility** en cualquier proyecto con [opencode](https://opencode.ai):
+CLI que instala la metodología **Spec-Driven Agility** en cualquier proyecto con [opencode](https://opencode.ai) o con [pi](https://pi.dev):
 backlog ágil de historias de usuario, artefactos por HU y **tests unitarios y de integración**.
 
 Fusiona lo mejor de ODD (backlog + TDD) y de SDD/OpenSpec (exploración + artefactos + specs vivas),
@@ -20,13 +20,31 @@ Luego, dentro de cualquier proyecto:
 sda init
 ```
 
-Esto crea:
+Tras la intro, `sda init` pregunta **para qué agente** instalar:
+
+```
+1. opencode  →  .opencode/commands + .opencode/skills + .opencode/agents
+2. pi        →  .agents/skills + .pi/prompts
+```
+
+### Opencode
 
 ```
 .opencode/commands/sda-*.md      ← 6 comandos: /sda-sprint, /sda-explore, /sda-spec, /sda-build, /sda-end, /sda-sync-trello
 .opencode/skills/sda-*/SKILL.md  ← 6 skills con las reglas y plantillas
 .opencode/agents/sda-gap-scan.md ← subagente de barrido de huecos (solo lectura)
 ```
+
+### Pi
+
+```
+.agents/skills/sda-*/SKILL.md    ← 7 skills (las 6 anteriores + sda-gap-scan)
+.pi/prompts/sda-*.md             ← 7 comandos: /sda-sprint, /sda-explore, /sda-spec, /sda-build, /sda-end, /sda-sync-trello, /sda-gap-scan
+```
+
+En Pi, `/sda-build` hace el barrido de huecos **en la misma sesión** leyendo
+`.agents/skills/sda-gap-scan/SKILL.md` (Pi no tiene subagentes), y el sync de Trello guarda su
+configuración en `.sda/trello.json` (lee la legada `.opencode/trello.json` si existe).
 
 `sda init` **no crea** las carpetas de datos: `backlog/` la crea `/sda-sprint` al guardar el primer
 plan y `specs/` la crea `/sda-end` al sincronizar la primera HU. Así el proyecto no queda con carpetas
@@ -45,7 +63,8 @@ Después ejecuta `/sda-sprint` en opencode: ahí se define (o se hereda de un sp
 sda update
 ```
 
-Re-sincroniza comandos, skills y subagente. No toca `backlog/` ni `specs/`.
+Re-sincroniza los comandos, skills y subagente de opencode y/o las skills y prompts de pi, según lo que
+ya esté instalado en el proyecto. No toca `backlog/` ni `specs/`.
 
 > Si vienes de la 0.5.x o anterior, renombra tu carpeta `Backlog/` a `backlog/` una vez:
 > `git mv Backlog backlog` (en Windows/macOS, si git no lo detecta, usa `git mv Backlog tmp && git mv tmp backlog`).
@@ -58,7 +77,7 @@ Re-sincroniza comandos, skills y subagente. No toca `backlog/` ni `specs/`.
 | `/sda-explore` | Indaga código + specs vivas + estrategia de tests y acuerda el enfoque de una HU. |
 | `/sda-spec` | Escribe `spec.md` (escenarios de test), `design.md` y `tasks.md` por fases con pasos y pruebas manuales; ajusta el esfuerzo si el diseño lo cambia. |
 | `/sda-build` | Implementa con TDD: tests unitarios e integración → rojo → revisión → verde. Actualiza `tasks.md` en el mismo momento en que implementa cada tarea. Documenta siempre cada archivo tocado (tras las importaciones) y cada función creada, y actualiza la documentación obsoleta. Al cerrar, ofrece un barrido superficial de huecos con un subagente de solo lectura. |
-| `/sda-end` | Cierra la HU en una sola corrida: valida, pide confirmación, sincroniza specs vivas, marca la HU sin tocar los pasos ni las pruebas manuales, archiva la HU y ofrece archivar el sprint. |
+| `/sda-end` | Cierra la HU en una sola corrida: valida, sincroniza specs vivas, marca la HU sin tocar los pasos ni las pruebas manuales, archiva la HU y ofrece archivar el sprint. Sin preguntar «¿estás seguro?». |
 | `/sda-sync-trello` | Espeja el backlog en un tablero Kanban de Trello: configura credenciales y tablero, sube las HUs como tarjetas y actualiza o cierra la tarjeta de la HU en curso. |
 
 ### Formato de entrega
@@ -68,10 +87,35 @@ Re-sincroniza comandos, skills y subagente. No toca `backlog/` ni `specs/`.
 aplican se omiten, la evidencia va como `archivo:línea` o comando exacto, y la última línea es
 `**Siguiente:**` con una sola acción o decisión.
 
+Ambos comandos entregan **resumen, no informe**: `/sda-explore` cabe en 25 líneas (máximo 3
+hallazgos, 5 pasos de enfoque y 2 riesgos, cada ítem en una línea) y `/sda-build` en 20 líneas por
+bloque (máximo 3 ítems). El detalle vive en los artefactos y en el código.
+
 | Comando | Bloques |
 |---|---|
-| `/sda-explore` | 🧭 **Exploración** (`Leí`, `Hallazgos`, `Opciones`, `Enfoque`, `Tests previstos`, `Riesgos`) · ❓ **Duda** |
+| `/sda-explore` | 🧭 **Exploración** (`Leí`, `Hallazgos`, `Opciones`, `Enfoque`, `Riesgos`, `Tests`) · ❓ **Duda** |
 | `/sda-build` | 🔴 **Rojo** · ⏸️ **Ajuste** · 🟢 **Verde** · 🔍 **Barrido** · ✅ **Entrega** |
+
+Ejemplo de bloque exploración:
+
+```markdown
+## 🧭 Exploración · HU_03 — Exportar conciliación
+
+**Leí:** `backlog/conciliacion/plan.md` · `specs/conciliacion/spec.md` · `src/exports/xlsx.ts:12`
+**Esfuerzo:** 3 pts — entra
+
+### Hallazgos
+1. `xlsx.ts` ya arma hojas con estilos — `src/exports/xlsx.ts:12` · Importancia: el export es una pieza más, no un módulo nuevo.
+2. No hay moneda ni fechas centralizadas — `src/exports/xlsx.ts:40` · Importancia: el formato se duplica si no se extrae.
+
+### Enfoque
+1. Extraer `formatPeriodo` a `xlsx.ts` — `src/exports/xlsx.ts:40` · Importancia: un solo lugar para moneda y fechas en es-AR.
+
+**Riesgos:** 1. Tesorería espera otra moneda (medio) — sin confirmación, el export se rechaza.
+**Tests:** `xlsx.test.ts` unitarios (01–03) · `flujo.test.ts` integración (04).
+
+**Siguiente:** `/sda-spec HU3`.
+```
 
 Ejemplo del bloque verde:
 
@@ -82,11 +126,7 @@ Ejemplo del bloque verde:
 **Escenarios:** 01–05 ✅ · 06 fuera de alcance
 **Implementé:**
 
-1. `exportConciliation` — generador de Excel:
-
-arma el libro del período con moneda y fechas en es-AR. (`src/exports/xlsx.ts:12`)
-
-Importancia: concentra el formato que valida tesorería y evita duplicar estilos entre exportaciones.
+1. `exportConciliation` — generador de Excel: arma el libro del período con moneda y fechas en es-AR (`src/exports/xlsx.ts:12`) · Importancia: concentra el formato que valida tesorería.
 
 **tasks.md:** fase 1–2: 8/8 · fase 3: 2/2
 **Doc:** 4 archivos · 6 funciones · 1 doc actualizada
@@ -98,8 +138,9 @@ Importancia: concentra el formato que valida tesorería y evita duplicar estilos
 ### Formato de listas
 
 Toda lista de contenido que produzca un comando SDA —en la respuesta o en un artefacto— va
-**numerada** y con **una línea en blanco entre ítems**. Cada ítem lleva **título**, **descripción** e
-**importancia**, separados por líneas en blanco:
+**numerada**, nunca con viñetas. En los **artefactos** (`spec.md`, `design.md`, `tasks.md`,
+`revision.md`, `plan.md`) cada ítem lleva **título**, **descripción** e **importancia** separados por
+líneas en blanco:
 
 ```markdown
 1. AccesoGoogle — componente único de acceso:
@@ -119,9 +160,16 @@ Importancia: permiten un arranque local-first; el usuario entra sin esperar a la
 pérdida de datos si falla la conexión.
 ```
 
-Nunca se usan viñetas ni ítems de una sola línea. Quedan fuera los esquemas fijos: tablas, checkboxes
-(`- [ ]`), el `## Backlog` y el `## Estrategia de tests` del `plan.md`, y los escenarios
-DADO/CUANDO/ENTONCES. Aplica a los seis comandos y al subagente `sda-gap-scan`.
+En el **reporte del chat** de `/sda-explore` y `/sda-build` el ítem va **en una línea**, con la
+importancia inline:
+
+```markdown
+1. `exportConciliation` — generador de Excel: arma el libro del período (`src/exports/xlsx.ts:12`) · Importancia: concentra el formato que valida tesorería.
+```
+
+Quedan fuera los esquemas fijos: tablas, checkboxes (`- [ ]`), el `## Backlog` y el
+`## Estrategia de tests` del `plan.md`, y los escenarios DADO/CUANDO/ENTONCES. Aplica a los seis
+comandos y al subagente `sda-gap-scan`.
 
 ### Estrategia y estructura de tests
 
@@ -213,16 +261,17 @@ quedan pendientes, `/sda-end` las lista y no sincroniza ni archiva hasta que las
 ### Archivado
 
 `/sda-end` es un cierre todo en uno: además de validar y sincronizar las specs, archiva la HU. Antes
-de escribir nada exige `tasks.md` sin pendientes manuales y pide una confirmación explícita:
-**¿Estás seguro de que querés sincronizar las specs vivas y archivar `HU_NN`?**. Si decís que no, no
-toca nada.
+de escribir nada exige `tasks.md` sin pendientes manuales; una vez en verde, **ejecuta el cierre sin
+preguntar**: no hay «¿estás seguro?». Las únicas preguntas que quedan son las decisiones que no le
+corresponden al agente (HU ambigua, destino de archivado ya ocupado, oferta de Trello y archivado del
+sprint).
 
-Al confirmar, la carpeta se mueve a `backlog/<sprint>/archive/HU_NN/` con el movimiento del sistema
-(nunca `git mv`, nunca commit) y el `plan.md` no cambia. Hay dos niveles de archivo:
+Sin confirmación previa, la carpeta se mueve a `backlog/<sprint>/archive/HU_NN/` con el movimiento
+del sistema (nunca `git mv`, nunca commit) y el `plan.md` no cambia. Hay dos niveles de archivo:
 
 | Nivel | Ruta | Cuándo |
 |---|---|---|
-| HU | `backlog/<sprint>/archive/HU_NN/` | En cada `/sda-end` confirmado. |
+| HU | `backlog/<sprint>/archive/HU_NN/` | En cada `/sda-end` en verde. |
 | Sprint | `backlog/archive/<sprint>/` | Se pregunta al cerrar la última HU del plan; la HU ya archivada viaja dentro (`backlog/archive/<sprint>/archive/HU_NN/`). |
 
 Si el destino ya existe, `/sda-end` se detiene: nunca sobrescribe ni fusiona.
